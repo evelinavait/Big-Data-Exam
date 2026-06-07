@@ -89,22 +89,55 @@ PySpark reads all CSV files in `/data` in a single pass, using an explicit schem
 
 ### Noise / GPS Anomaly Removal
 
-| Check | Threshold | Rationale |
-|---|---|---|
-| SOG field sanity | > 50 knots → drop | No real vessel exceeds 50 kn |
-| Implied speed (consecutive pings) | > 50 knots → drop | Catches jumps even when SOG is missing |
-| Average SOG | < 0.5 knots → exclude vessel | Anchored / docked |
-| Distinct positions | < 3 → exclude vessel | Not navigating |
+Several steps were applied to improve data quality.
 
-### Collision Detection (efficient pairwise search)
+#### Invalid GPS Positions
 
-A full Cartesian self-join on millions of rows would be O(n²). We avoid this with:
+Records containing known AIS "no fix" sentinel values were removed:
 
-1. **Time bucket** – assign each ping `bucket = epoch // 300` (5-min window).  
-2. **Bucket-key join** – only pings in the *same* bucket are compared.  
-3. **Bounding-box pre-filter** – after the join, discard pairs where  
-   `|Δlat| > 0.05°` or `|Δlon| > 0.09°` (≈ 5.5 km at 55°N).  
-4. **Haversine UDF** – computed only on the surviving, tiny candidate set.
+- Latitude = 91.0
+- Longitude = 0.0
+
+Additional checks removed coordinates outside physically possible ranges.
+
+#### Non-Mobile Objects
+
+Only mobile AIS transponders were retained: Class A and Class B. The following were excluded:
+
+- Base stations
+- Aids to Navigation (AtoN)
+
+#### Stationary Vessels
+
+Stationary vessels may appear close together without representing a collision event. Records were removed when:
+
+- Navigational status indicated moored or anchored vessels
+- Speed Over Ground (SOG) was below 0.5 knots
+
+#### GPS Anomaly Detection
+
+AIS sometimes contains sudden position jumps caused by GPS errors. For each vessel:
+
+- Records were ordered by timestamp.
+- Distance between consecutive positions was calculated.
+- Implied vessel speed was estimated.
+
+Records implying speeds above 50 knots were classified as GPS anomalies and removed.
+
+### Collision Detection
+
+To reduce complexity, methods below were used.
+
+- Time Bucketing. AIS records were grouped into one-minute intervals. only vessels reporting within the same time bucket were compared.
+
+- Spatial Grid Bucketing. The analysis was divided into 0.02° grid cells. Each position was expanded into its own cell plus eight neighbouring cells.
+This ensured that vessels near cell boundaries were not missed.
+
+- Distance Computation. After filtering candidate pairs, exact haversine distances were computed. Pairs separated by more than 1000 metres were discarded.
+
+The globally minimum vessel separation was selected as the collision candidate.
+
+Collision verification was based on: minimum observed separation distance, temporal proximity, vessel trajectories before and after the event, vessel movement status.
 
 ---
 ## Outputs
