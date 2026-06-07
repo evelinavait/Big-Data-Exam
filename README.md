@@ -144,11 +144,6 @@ Collision verification was based on: minimum observed separation distance, tempo
 
 After the container exits, output files appear in `./output/`:
 
-| File | Content |
-|---|---|
-| `collision_report.txt` | MMSI numbers, vessel names, timestamp, coordinates |
-| `collision_trajectory.png` | Map of both vessel tracks ±10 minutes |
-
 ```
 __________________________________________________________
   COLLISION DETECTED
