@@ -7,17 +7,21 @@ Big Data Examination: Detection of Vessel Collisions. Detects the closest vessel
 
     ais_collision/    
         src/
-            collision_detection.py  # Main PySpark pipeline.
-            download_data.py        # AIS data downloader.
+            main.py               # Main PySpark pipeline.
+            config.py             # Configuration file.
+            data_loader.py        # Data loader file.
+            preprocessor.py       # Data preprocessing.
+            collision_detector.py # Collision detection process.
+            visualizer.py         # File for visualization.
         Dockerfile
         docker-compose.yml
         requirements.txt
         README.md
         data/
+            aisdk-2021-12-*.csv
         output/
-            collision_trajectory.png
-            index.md                # The documentation homepage.
-            index.html              # The documentation .html file.
+            index.md              # The documentation homepage.
+            index.html            # The documentation .html file.
 
 ---
 
@@ -59,6 +63,18 @@ docker run --rm \
   ais-collision-detector:latest
 ```
 
+Push to Docker Hub
+
+- Step 1: Login:
+`docker login`
+
+After successful login, the note comes:
+Authenticating with existing credentials...
+Login Succeeded
+- Step 2: Tag image
+docker tag ais-collision evelinavait/ais-collision:1.0
+- Step 3: Push
+docker push evelinavait/ais-collision:1.0
 ---
 
 ## Methodology
@@ -109,8 +125,8 @@ __________________________________________________________
   MMSI B   : <number>
   Name B   : <vessel name>
   Timestamp: YYYY-MM-DD HH:MM:SS UTC
-  Latitude : XX.XXXXXX°
-  Longitude: XX.XXXXXX°
+  Latitude : XX.XXXXXX
+  Longitude: XX.XXXXXX
   Distance : XXX.X m
 __________________________________________________________
 ```
