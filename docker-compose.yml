@@ -1,0 +1,18 @@
+services:
+  ais-detector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ais-collision-detector:latest
+    container_name: ais_collision_run
+    volumes:
+      - ./data:/app/data:ro
+      - ./output:/app/output
+    environment:
+      - DATA_DIR=/app/data
+      - OUTPUT_DIR=/app/output
+      - PYSPARK_PYTHON=python3
+      - SPARK_DRIVER_MEMORY=12g
+      
+    # /dev/shm is used by Spark for shuffle buffers
+    shm_size: "8gb"
